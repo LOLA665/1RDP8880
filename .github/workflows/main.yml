@@ -1,0 +1,42 @@
+name: GTA5 Fake with GTA6 Mods and Controller Support
+
+on:
+  workflow_dispatch:
+
+jobs:
+  setup_and_run_fake_gta5:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout game files and mods repo
+        uses: actions/checkout@v3
+
+      - name: Setup dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xboxdrv xvfb
+
+      - name: Install GTA5 "Fake" launcher
+        run: |
+          # Copiere sau setup în folder fake GTA5
+          mkdir -p ~/fake_gta5
+          cp -r ./gta5_launcher/* ~/fake_gta5/
+
+      - name: Apply GTA6 mods
+        run: |
+          cp -r ./gta6_mods/* ~/fake_gta5/mods/
+
+      - name: Start virtual frame buffer (Xvfb) for fullscreen sim
+        run: |
+          Xvfb :1 -screen 0 1920x1080x24 & export DISPLAY=:1
+
+      - name: Launch fake GTA5 with controller support (simulation)
+        run: |
+          xboxdrv --detach-kernel-driver &
+          ~/fake_gta5/gta5_fake_launcher --fullscreen --controller
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v3
+        with:
+          name: gta5_fake_logs
+          path: ~/fake_gta5/logs/
